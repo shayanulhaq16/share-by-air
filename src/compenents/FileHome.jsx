@@ -95,85 +95,85 @@ function FileHome() {
                         )}
                     </div>
 
+
                     <div className="file-content">
-                        <div className="file-content">
-                            <div className="files-grid">
+                        <div className="files-grid">
 
-                                {fileListOFSupabase.map((item, index) => (
-                                    <div key={index} className="file-box">
-                                        <FaFile className="file-icon" />
-                                        <p>{item?.name}</p>
-                                        <span>
-                                            {(item?.metadata?.size / (1024 * 1024)).toFixed(2)} MB
+                            {fileListOFSupabase.map((item, index) => (
+                                <div key={index} className="file-box">
+                                    <FaFile className="file-icon" />
+                                    <p>{item?.name}</p>
+                                    <span>
+                                        {(item?.metadata?.size / (1024 * 1024)).toFixed(2)} MB
+                                    </span>
+                                </div>
+                            ))}
+
+                            {/* UPLOAD AREA */}
+                            <label
+                                htmlFor="file-upload"
+                                className={`file-drop-area ${isDraggingOver && "dragging"}`}
+                                onDragOver={(e) => {
+                                    e.preventDefault();
+                                }}
+                                onDragEnter={(e) => {
+                                    e.preventDefault();
+                                    setIsDraggingOver(true);
+                                }}
+                                onDragLeave={(e) => {
+                                    e.preventDefault();
+                                    setIsDraggingOver(false);
+                                }}
+                                onDrop={(e) => {
+                                    e.preventDefault();
+                                    setIsDraggingOver(false);
+                                    addfile(e.dataTransfer.files)
+                                }}
+                            >
+
+                                {fileListOFSupabase.length === 0 ? (
+                                    <>
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="1.5"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <path d="M12 16V4" />
+                                            <path d="M7 9l5-5 5 5" />
+                                            <path d="M4 16v4h16v-4" />
+                                        </svg>
+
+                                        <p>Drag & Drop your files (10 MB allowed) here</p>
+                                        <span>or</span>
+
+                                        <span className="browse-files">
+                                            Browse Files
                                         </span>
-                                    </div>
-                                ))}
+                                    </>
+                                ) : (
+                                    <>
+                                        <FaPlus />
+                                        <p>More Files</p>
+                                        <div className="upto-mb">(up to 10 MB)</div>
+                                    </>
+                                )}
 
-                                {/* UPLOAD AREA */}
-                                <label
-                                    htmlFor="file-upload"
-                                    className={`file-drop-area ${isDraggingOver && "dragging"}`}
-                                    onDragOver={(e) => {
-                                        e.preventDefault();
-                                    }}
-                                    onDragEnter={(e) => {
-                                        e.preventDefault();
-                                        setIsDraggingOver(true);
-                                    }}
-                                    onDragLeave={(e) => {
-                                        e.preventDefault();
-                                        setIsDraggingOver(false);
-                                    }}
-                                    onDrop={(e) => {
-                                        e.preventDefault();
-                                        setIsDraggingOver(false);
-                                        addfile(e.dataTransfer.files)
-                                    }}
-                                >
+                                <input
+                                    type="file"
+                                    id="file-upload"
+                                    multiple
+                                    hidden
+                                    onChange={addfile}
+                                />
 
-                                    {fileListOFSupabase.length === 0 ? (
-                                        <>
-                                            <svg
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.5"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                            >
-                                                <path d="M12 16V4" />
-                                                <path d="M7 9l5-5 5 5" />
-                                                <path d="M4 16v4h16v-4" />
-                                            </svg>
+                            </label>
 
-                                            <p>Drag & Drop your files (10 MB allowed) here</p>
-                                            <span>or</span>
-
-                                            <span className="browse-files">
-                                                Browse Files
-                                            </span>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <FaPlus />
-                                            <p>More Files</p>
-                                            <div className="upto-mb">(up to 10 MB)</div>
-                                        </>
-                                    )}
-
-                                    <input
-                                        type="file"
-                                        id="file-upload"
-                                        multiple
-                                        hidden
-                                        onChange={addfile}
-                                    />
-
-                                </label>
-
-                            </div>
                         </div>
                     </div>
+
 
                 </main>
 
