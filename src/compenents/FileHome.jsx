@@ -35,7 +35,7 @@ function FileHome() {
                 return false;
             }
 
-            const filePath = `${file.name}-${Date.now()}`;
+            const filePath = `${Date.now()}_${file.name}`;
 
             const { error } = await supabase.storage
                 .from('files')
@@ -63,6 +63,29 @@ function FileHome() {
         setGetFileFlag(!getFileFlag)
 
     }
+
+    const downloadFile = async (file) => {
+
+        const { error, data: Blob } = await supabase.storage
+            .from('files')
+            .download(file?.name)
+
+        if (error) {
+            
+            console.log(error.message);
+            
+        } else {
+
+            const url = window.URL.createObjectURL(Blob)
+            const a = document.createElement('a');
+
+            a.href = url;
+            a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
+            a.click();
+
+        }
+    }
+
 
     useEffect(() => {
         getFilesFromSupabase();
@@ -100,9 +123,15 @@ function FileHome() {
                         <div className="files-grid">
 
                             {fileListOFSupabase.map((item, index) => (
-                                <div key={index} className="file-box">
+                                <div
+                                    key={index}
+                                    className="file-box"
+                                    onClick={() => {
+                                        downloadFile(item)
+                                    }}
+                                >
                                     <FaFile className="file-icon" />
-                                    <p>{item?.name}</p>
+                                    <p>{item?.name?.split("_").slice(1).join("_")}</p>
                                     <span>
                                         {(item?.metadata?.size / (1024 * 1024)).toFixed(2)} MB
                                     </span>
