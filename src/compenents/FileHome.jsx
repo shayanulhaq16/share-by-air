@@ -1,14 +1,24 @@
 import Sidebar from "./Sidebar";
+import { FaFile, FaPlus, FaDownload } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
-import { FaDownload } from "react-icons/fa";
 import "../styles/Home.css";
 import "../styles/FileHome.css";
 import { useState } from "react";
 
 function FileHome() {
 
-    const [file, setFile] = useState(undefined);
+    const [files, setFiles] = useState([]);
 
+    const addfile = (e) => {
+        const selectedFile = Array.from(e.target.files);
+
+        setFiles((prev) => [...prev, selectedFile])
+
+        e.target.value = "";
+
+        console.log(files);
+
+    }
 
     return (
         <div className="app">
@@ -24,7 +34,7 @@ function FileHome() {
                     <div>
                         <h1>File</h1>
 
-                        {file && (
+                        {files.length !== 0 && (
                             <div>
                                 <div className="allDownload">
                                     <FaDownload /> Download All
@@ -38,39 +48,36 @@ function FileHome() {
                     </div>
 
                     <div className="file-content">
+                        <div className="files-grid">
 
-                        <label htmlFor="file-upload" className="file-drop-area">
+                            {/* SELECTED FILE BOX */}
+                            {files.map((item, index) =>
+                                (<div key={index} className="file-box">
+                                    <FaFile className="file-icon" />
 
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M12 16V4" />
-                                <path d="M7 9l5-5 5 5" />
-                                <path d="M4 16v4h16v-4" />
-                            </svg>
+                                    <p>{item[0]?.name}</p>
+                                    <span>{(item[0]?.size / (1024 * 1024)).toFixed(2)} MB</span>
+                                </div>)
+                             )}
 
-                            <p>Drag & Drop your files here</p>
+                            {/* MORE FILES INPUT */}
+                            <label htmlFor="file-upload" className="file-drop-area">
 
-                            <span>or</span>
+                                <FaPlus />
 
-                            <span className="browse-files">
-                                Browse Files
-                            </span>
+                                <p>More Files</p>
 
-                            <input
-                                type="file"
-                                id="file-upload"
-                                multiple
-                                hidden
-                            />
+                                <input
+                                    type="file"
+                                    id="file-upload"
+                                    multiple
+                                    hidden
+                                    onChange={addfile}
+                                />
 
-                        </label>
+                            </label>
 
+                        </div>
                     </div>
 
                 </main>
