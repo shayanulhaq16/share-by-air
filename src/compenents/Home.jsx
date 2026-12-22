@@ -223,3 +223,5 @@ export default Home;
 // side bar ko bhi alg alg karna ha
 // 30 min ka timer bhi lagana ha
 // I have to make a clear function
+
+// timer behind chalay ga q kay agar user ne app band kerdi tu

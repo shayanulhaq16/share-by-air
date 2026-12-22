@@ -1,3 +1,4 @@
+import { supabase } from "../credentials";
 import Sidebar from "./Sidebar";
 import { FaFile, FaPlus, FaDownload } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
@@ -12,8 +13,10 @@ function FileHome() {
     const [isDraggingOver, setIsDraggingOver] = useState(false);
 
     const addfile = (e) => {
-        const selectedFiles = Array.from(e.target.files || e);
 
+        const selectedFiles = Array.from(e.target?.files || e);
+
+        addFilesInSupabase(selectedFiles)
 
         setFiles((prev) => [...prev, ...selectedFiles.filter(item => {
             if ((item.size / (1024 * 1024) <= 10)) {
@@ -26,10 +29,35 @@ function FileHome() {
         ]);
 
 
-        if (e.target.files) {
+        if (e.target?.files) {
             e.target.value = "";
         }
     };
+
+    const addFilesInSupabase = async (newFiles) => {
+
+
+        for (const file of newFiles) {
+            const filePath = `${Date.now()}-${file.name}`;
+
+            const { } = await supabase.storage
+                .from('files')
+                .upload(filePath, file)
+
+            
+            const { error } = await supabase.from("files").insert({
+                name: file.name,
+                size: file.size,
+                file_path: filePath
+            });
+
+            if (error) {
+                alert(error.message);
+                continue
+            }
+        }
+
+    }
 
     return (
         <div className="app">
