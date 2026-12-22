@@ -4,13 +4,15 @@ import { FaFile, FaPlus, FaDownload } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
 import "../styles/Home.css";
 import "../styles/FileHome.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function FileHome() {
 
-    const [files, setFiles] = useState([]);
-
     const [isDraggingOver, setIsDraggingOver] = useState(false);
+
+    const [fileListOFSupabase, setFileListOFSupabase] = useState([]);
+
+    const [getFileFlag, setGetFileFlag] = useState(false);
 
     const addfile = (e) => {
 
@@ -18,38 +20,26 @@ function FileHome() {
 
         addFilesInSupabase(selectedFiles)
 
-        setFiles((prev) => [...prev, ...selectedFiles.filter(item => {
-            if ((item.size / (1024 * 1024) <= 10)) {
-                return true;
-            } else {
-                alert(`Your file (${item.name}) exceeds the 10 MB limit.`)
-                return false;
-            }
-        })
-        ]);
-
-
         if (e.target?.files) {
             e.target.value = "";
         }
+
     };
 
     const addFilesInSupabase = async (newFiles) => {
 
-
         for (const file of newFiles) {
-            const filePath = `${Date.now()}-${file.name}`;
 
-            const { } = await supabase.storage
+            if ((file.size / (1024 * 1024) > 10)) {
+                alert(`Your file (${file.name}) exceeds the 10 MB limit.`)
+                return false;
+            }
+
+            const filePath = `${file.name}-${Date.now()}`;
+
+            const { error } = await supabase.storage
                 .from('files')
                 .upload(filePath, file)
-
-            
-            const { error } = await supabase.from("files").insert({
-                name: file.name,
-                size: file.size,
-                file_path: filePath
-            });
 
             if (error) {
                 alert(error.message);
@@ -59,6 +49,25 @@ function FileHome() {
 
     }
 
+    const getFilesFromSupabase = async () => {
+
+        const { data, error } = await supabase.storage
+            .from('files')
+            .list()
+
+        if (!error) {
+            setFileListOFSupabase(data)
+        } else {
+            alert(error.message)
+        }
+        setGetFileFlag(!getFileFlag)
+
+    }
+
+    useEffect(() => {
+        getFilesFromSupabase();
+    }, [getFileFlag])
+
     return (
         <div className="app">
 
@@ -67,13 +76,13 @@ function FileHome() {
                 {/* SIDEBAR */}
                 <Sidebar />
 
-                {/* MAIN CONTENT */}
+                {/* MAIN CONTENT content ki hieght sahi kerni ha */}
                 <main className="content">
 
                     <div>
                         <h1>File</h1>
 
-                        {files.length !== 0 && (
+                        {fileListOFSupabase.length !== 0 && (
                             <div>
                                 <div className="allDownload">
                                     <FaDownload /> Download All
@@ -90,12 +99,12 @@ function FileHome() {
                         <div className="file-content">
                             <div className="files-grid">
 
-                                {files.map((item, index) => (
+                                {fileListOFSupabase.map((item, index) => (
                                     <div key={index} className="file-box">
                                         <FaFile className="file-icon" />
                                         <p>{item?.name}</p>
                                         <span>
-                                            {(item?.size / (1024 * 1024)).toFixed(2)} MB
+                                            {(item?.metadata?.size / (1024 * 1024)).toFixed(2)} MB
                                         </span>
                                     </div>
                                 ))}
@@ -122,7 +131,7 @@ function FileHome() {
                                     }}
                                 >
 
-                                    {files.length === 0 ? (
+                                    {fileListOFSupabase.length === 0 ? (
                                         <>
                                             <svg
                                                 viewBox="0 0 24 24"
@@ -179,4 +188,11 @@ export default FileHome;
 
 
 
-// file 10 mb validation
+// file ko lana from supabase and show karana
+// download and delete btn ki functionality
+// add kerna ha indiuagual btn
+// timer
+
+
+
+// try catch add kerna ha
