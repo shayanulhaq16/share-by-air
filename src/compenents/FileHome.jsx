@@ -48,35 +48,66 @@ function FileHome() {
                     </div>
 
                     <div className="file-content">
-                        <div className="files-grid">
+                        <div className="file-content">
+                            <div className="files-grid">
 
-                            {/* SELECTED FILE BOX */}
-                            {files.map((item, index) =>
-                                (<div key={index} className="file-box">
-                                    <FaFile className="file-icon" />
+                                {files.map((item, index) => (
+                                    <div key={index} className="file-box">
+                                        <FaFile className="file-icon" />
+                                        <p>{item[0]?.name}</p>
+                                        <span>
+                                            {(item[0]?.size / (1024 * 1024)).toFixed(2)} MB
+                                        </span>
+                                    </div>
+                                ))}
 
-                                    <p>{item[0]?.name}</p>
-                                    <span>{(item[0]?.size / (1024 * 1024)).toFixed(2)} MB</span>
-                                </div>)
-                             )}
+                                {/* UPLOAD AREA */}
+                                <label
+                                    htmlFor="file-upload"
+                                    className="file-drop-area"
+                                >
 
-                            {/* MORE FILES INPUT */}
-                            <label htmlFor="file-upload" className="file-drop-area">
+                                    {files.length === 0 ? (
+                                        <>
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.5"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <path d="M12 16V4" />
+                                                <path d="M7 9l5-5 5 5" />
+                                                <path d="M4 16v4h16v-4" />
+                                            </svg>
 
-                                <FaPlus />
+                                            <p>Drag & Drop your files (10 MB allowed) here</p>
+                                            <span>or</span>
 
-                                <p>More Files</p>
+                                            <span className="browse-files">
+                                                Browse Files
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <FaPlus />
+                                            <p>More Files</p>
+                                            <div className="upto-mb">(up to 5 MB)</div>
+                                        </>
+                                    )}
 
-                                <input
-                                    type="file"
-                                    id="file-upload"
-                                    multiple
-                                    hidden
-                                    onChange={addfile}
-                                />
+                                    <input
+                                        type="file"
+                                        id="file-upload"
+                                        multiple
+                                        hidden
+                                        onChange={addfile}
+                                    />
 
-                            </label>
+                                </label>
 
+                            </div>
                         </div>
                     </div>
 
