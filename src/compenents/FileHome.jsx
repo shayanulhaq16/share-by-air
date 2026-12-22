@@ -14,7 +14,17 @@ function FileHome() {
     const addfile = (e) => {
         const selectedFiles = Array.from(e.target.files || e);
 
-        setFiles((prev) => [...prev, ...selectedFiles]);
+
+        setFiles((prev) => [...prev, ...selectedFiles.filter(item => {
+            if ((item.size / (1024 * 1024) <= 10)) {
+                return true;
+            } else {
+                alert(`Your file (${item.name}) exceeds the 10 MB limit.`)
+                return false;
+            }
+        })
+        ]);
+
 
         if (e.target.files) {
             e.target.value = "";
@@ -137,3 +147,8 @@ function FileHome() {
 }
 
 export default FileHome;
+
+
+
+
+// file 10 mb validation
