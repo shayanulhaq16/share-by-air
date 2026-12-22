@@ -199,6 +199,11 @@
     font-size: 12px;
 }
 
+.file-drop-area.dragging {
+    border-color: var(--primary);
+    background: var(--soft-orange);
+}
+
 /* =========================================
    MOBILE RESPONSIVE
 ========================================= */

@@ -9,16 +9,17 @@ function FileHome() {
 
     const [files, setFiles] = useState([]);
 
+    const [isDraggingOver, setIsDraggingOver] = useState(false);
+
     const addfile = (e) => {
-        const selectedFile = Array.from(e.target.files);
+        const selectedFiles = Array.from(e.target.files || e);
 
-        setFiles((prev) => [...prev, selectedFile])
+        setFiles((prev) => [...prev, ...selectedFiles]);
 
-        e.target.value = "";
-
-        console.log(files);
-
-    }
+        if (e.target.files) {
+            e.target.value = "";
+        }
+    };
 
     return (
         <div className="app">
@@ -54,9 +55,9 @@ function FileHome() {
                                 {files.map((item, index) => (
                                     <div key={index} className="file-box">
                                         <FaFile className="file-icon" />
-                                        <p>{item[0]?.name}</p>
+                                        <p>{item?.name}</p>
                                         <span>
-                                            {(item[0]?.size / (1024 * 1024)).toFixed(2)} MB
+                                            {(item?.size / (1024 * 1024)).toFixed(2)} MB
                                         </span>
                                     </div>
                                 ))}
@@ -64,7 +65,23 @@ function FileHome() {
                                 {/* UPLOAD AREA */}
                                 <label
                                     htmlFor="file-upload"
-                                    className="file-drop-area"
+                                    className={`file-drop-area ${isDraggingOver && "dragging"}`}
+                                    onDragOver={(e) => {
+                                        e.preventDefault();
+                                    }}
+                                    onDragEnter={(e) => {
+                                        e.preventDefault();
+                                        setIsDraggingOver(true);
+                                    }}
+                                    onDragLeave={(e) => {
+                                        e.preventDefault();
+                                        setIsDraggingOver(false);
+                                    }}
+                                    onDrop={(e) => {
+                                        e.preventDefault();
+                                        setIsDraggingOver(false);
+                                        addfile(e.dataTransfer.files)
+                                    }}
                                 >
 
                                     {files.length === 0 ? (
@@ -93,7 +110,7 @@ function FileHome() {
                                         <>
                                             <FaPlus />
                                             <p>More Files</p>
-                                            <div className="upto-mb">(up to 5 MB)</div>
+                                            <div className="upto-mb">(up to 10 MB)</div>
                                         </>
                                     )}
 
