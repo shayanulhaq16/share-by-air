@@ -117,6 +117,7 @@ function Home() {
             setCopyBtnShower(false);
             setText("");
             setTextId(undefined);
+            localStorage.removeItem("textId")
 
         } catch (error) {
             Report.failure(
@@ -130,7 +131,7 @@ function Home() {
 
     const updateText = async () => {
 
-        if (!text) {
+        if (!text.trim()) {
             clearText()
         } else {
 
@@ -166,8 +167,21 @@ function Home() {
     useEffect(() => {
         if (textId) {
             setTextOnTextArea();
+            localStorage.setItem("textId", JSON.stringify(textId));
         }
     }, [textId]);
+
+    useEffect(()=>{
+
+        let id = localStorage.getItem("textId");
+
+        if(id){
+            id = JSON.parse(id);
+            setTextId(id);
+            setCopyBtnShower(true);          
+        }
+
+    }, [])
 
 
     return (
@@ -253,4 +267,4 @@ export default Home;
 
 
 // page reroad per bhi text wahi rahe
-
+// abhi page kay reload per dobara wahi text aye is liye textId ko localstorage me sav kara raha hu baad me ye wifi se connect hoye ga (or shayad dosri chezon ki bhi need paray hata ker wifi se connect kernay ki)
