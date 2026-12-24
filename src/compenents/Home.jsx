@@ -28,7 +28,7 @@ function Home() {
 
             const { data, error } = await supabase
                 .from('texts')
-                .insert({ text: text })
+                .insert({text: text, expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString()})
                 .select("id")
                 .single();
 
@@ -218,10 +218,11 @@ function Home() {
 
 export default Home;
 
-// copy ka kaam kerna ha after saved
-// clear per function lagay ga or delete supabase
-// side bar ko bhi alg alg karna ha
-// 30 min ka timer bhi lagana ha
-// I have to make a clear function
 
-// timer behind chalay ga q kay agar user ne app band kerdi tu
+
+
+
+// uptade ki function lagana ha
+// page reroad per bhi text wahi rahe
+// timer hatana ha jo app open per chal raha ha
+

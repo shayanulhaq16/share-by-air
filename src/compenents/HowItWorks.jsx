@@ -56,7 +56,7 @@ function HowItWorks() {
                 <div className="how-note">
                     * your content is automatically deleted
                     <br />
-                    after 30 minutes since last access
+                    after 1 hour since last access
                 </div>
 
             </div>
