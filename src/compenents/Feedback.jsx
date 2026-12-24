@@ -8,8 +8,11 @@ function Feedback() {
     const [email, setEmail] = useState("");
     const [feedbackText, setFeedbackText] = useState("")
 
+    const [loading, setLoading] = useState(false);
+
     const feedbackSubmit = async (e) => {
         e.preventDefault();
+        setLoading(true);
 
         try {
             await emailjs.send(
@@ -28,6 +31,10 @@ function Feedback() {
 
         } catch (error) {
             console.log(error);
+        } finally {
+            setEmail("");
+            setFeedbackText("");
+            setLoading(false);
         }
     };
 
@@ -66,8 +73,17 @@ function Feedback() {
                         />
                     </div>
 
-                    <button type="submit" className="feedback-button">
-                        Send Feedback
+                    <button type="submit" className="feedback-button"
+                        style={{
+                            backgroundColor: loading && "#FFFFFF",
+                            color: loading && "#A9572B"
+                        }}
+                    >
+                        {loading
+                            ?
+                            "Sending..."
+                            :
+                            "Send Feedback"}
                     </button>
 
                 </form>
