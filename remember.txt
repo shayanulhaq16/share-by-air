@@ -21,3 +21,4 @@ chahiye kay kia q hora ha or q nhi yani baad me bug tu nhi aye gana
 Learning:
 1)useRef()
 2)Drag-&-Drop file
+3)Cron Job In supabase 

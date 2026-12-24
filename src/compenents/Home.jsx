@@ -4,7 +4,7 @@ import Sidebar from "./Sidebar";
 // HTML support enable
 Report.init({ plainText: false, });
 import "../styles/Home.css";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
 function Home() {
 
@@ -18,7 +18,6 @@ function Home() {
 
     const [textId, setTextId] = useState(undefined);
 
-    const timer = useRef(undefined);
 
     const insertText = async () => {
 
@@ -28,7 +27,7 @@ function Home() {
 
             const { data, error } = await supabase
                 .from('texts')
-                .insert({text: text, expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString()})
+                .insert({ text: text, expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString() })
                 .select("id")
                 .single();
 
@@ -41,14 +40,6 @@ function Home() {
                 return;
                 // returen ke bawajood finally chalta ha
             }
-
-            const id = data.id; // kia pata baad me id delete ho jaye to safety (or sahi se pata kerna ha kay ye q lagaya ha)
-
-            timer.current = setTimeout(() => {
-                clearText(id);
-            }, 3600000); // for one hour
-
-
 
             setTextId(data.id); // jo bheja usi text ki Id store kara raha hu
 
@@ -124,7 +115,6 @@ function Home() {
             }
 
             setCopyBtnShower(false);
-            clearTimeout(timer.current);
 
 
         } catch (error) {
