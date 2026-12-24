@@ -52,6 +52,9 @@ function FileHome() {
                         `${error?.message} <br/><br/>- ShareByAir`,
                         'Okay',
                     );
+                } else {
+
+                    setFileFlag(!fileFlag)
                 }
             }
         } catch (error) {
@@ -413,16 +416,3 @@ function FileHome() {
 }
 
 export default FileHome;
-
-
-
-
-
-
-
-
-
-// all delete or download waghera ka "how it works" me batana ha
-
-
-// try catch add kerna ha
