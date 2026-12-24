@@ -64,11 +64,11 @@ function FileHome() {
 
     }
 
-    const downloadFile = async (file) => {
+    const downloadFile = async (fileName) => {
 
         const { error, data: Blob } = await supabase.storage
             .from('files')
-            .download(file?.name)
+            .download(fileName)
 
         if (error) {
 
@@ -80,7 +80,7 @@ function FileHome() {
             const a = document.createElement('a');
 
             a.href = url;
-            a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
+            a.setAttribute("download", fileName.split("_").slice(1).join("_"));
             a.click();
             a.remove();
 
@@ -93,55 +93,59 @@ function FileHome() {
 
     const allFilesDownload = async () => {
 
-        const { error, data } = await supabase.storage
-            .from('files')
-            .list("")
+        // is ko commit kerna ha
+        if (confirm(`Do You want to download all file?`)) {
 
-        if (error) {
+            const { error, data } = await supabase.storage
+                .from('files')
+                .list("")
 
-            console.log(error.message);
+            if (error) {
 
-        } else {
+                console.log(error.message);
 
-            for (const file of data) {
+            } else {
 
-                const { error, data: Blob } = await supabase.storage
-                    .from('files')
-                    .download(file?.name)
+                for (const file of data) {
 
-                if (error) {
+                    const { error, data: Blob } = await supabase.storage
+                        .from('files')
+                        .download(file?.name)
 
-                    console.log(error.message);
+                    if (error) {
 
-                } else {
+                        console.log(error.message);
 
-                    const url = window.URL.createObjectURL(Blob)
-                    const a = document.createElement('a');
+                    } else {
 
-                    a.href = url;
-                    a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
-                    a.click();
-                    a.remove();
+                        const url = window.URL.createObjectURL(Blob)
+                        const a = document.createElement('a');
 
-                    setTimeout(() => {
-                        URL.revokeObjectURL(url)
-                    }, 2000)
+                        a.href = url;
+                        a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
+                        a.click();
+                        a.remove();
 
+                        setTimeout(() => {
+                            URL.revokeObjectURL(url)
+                        }, 2000)
+
+                    }
                 }
+
+
             }
-
-
         }
     }
 
-    const deleteFile = async (fileObject) => {
+    const deleteFile = async (fileName) => {
 
-        if (confirm(`Do you want to detele this file ${fileObject?.name.split("_").slice(1).join("_")}?`)) {
+        if (confirm(`Do you want to detele this file ${fileName.split("_").slice(1).join("_")}?`)) {
             // jaha per click ho wahi per confim kholay ye baad me add kerna ha
             const { error } = await supabase
                 .storage
                 .from('files')
-                .remove([`${fileObject?.name}`])
+                .remove([`${fileName}`])
 
             if (error) {
 
@@ -156,7 +160,6 @@ function FileHome() {
 
     const allfileDelete = async () => {
         if (confirm(`Do you want to detele all file? `)) {
-            // jaha per click ho wahi per confim kholay ye baad me add kerna ha
 
             const { error, data } = await supabase.storage
                 .from('files')
@@ -228,11 +231,11 @@ function FileHome() {
                                     key={index}
                                     className="file-box"
                                     onClick={() => {
-                                        downloadFile(item)
+                                        downloadFile(item?.name)
                                     }}
                                     onContextMenu={(e) => {
                                         e.preventDefault();
-                                        deleteFile(item)
+                                        deleteFile(item?.name)
                                     }}
                                 >
                                     <FaFile className="file-icon" />
@@ -322,11 +325,12 @@ export default FileHome;
 
 
 
-// file ko lana from supabase and show karana
-// download and delete btn ki functionality
-// add kerna ha indiuagual btn
-// timer
 
+
+
+// timer behine because app band ho jaye tu bhi chalay
+
+// all delete or download waghera ka "how it works" me batana ha
 
 
 // try catch add kerna ha
