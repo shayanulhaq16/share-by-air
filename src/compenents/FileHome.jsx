@@ -1,4 +1,7 @@
 import { supabase } from "../credentials";
+import { Report } from 'notiflix/build/notiflix-report-aio';
+// HTML support enable
+Report.init({ plainText: false, });
 import Sidebar from "./Sidebar";
 import { FaFile, FaPlus, FaDownload } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
@@ -28,165 +31,254 @@ function FileHome() {
 
     const addFilesInSupabase = async (newFiles) => {
 
-        for (const file of newFiles) {
+        try {
 
-            if ((file.size / (1024 * 1024) > 10)) {
-                alert(`Your file (${file.name}) exceeds the 10 MB limit.`)
-                return false;
+            for (const file of newFiles) {
+
+                if ((file.size / (1024 * 1024) > 10)) {
+                    alert(`Your file (${file.name}) exceeds the 10 MB limit.`)
+                    return false;
+                }
+
+                const filePath = `${Date.now()}_${file.name}`;
+
+                const { error } = await supabase.storage
+                    .from('files')
+                    .upload(filePath, file)
+
+                if (error) {
+                    Report.failure(
+                        'Error',
+                        `${error?.message} <br/><br/>- ShareByAir`,
+                        'Okay',
+                    );
+                }
             }
-
-            const filePath = `${Date.now()}_${file.name}`;
-
-            const { error } = await supabase.storage
-                .from('files')
-                .upload(filePath, file)
-
-            if (error) {
-                alert(error.message);
-                continue
-            }
+        } catch (error) {
+            Report.failure(
+                'Error',
+                `${error?.message || error} <br/><br/>- ShareByAir`,
+                'Okay',
+            );
         }
 
     }
 
     const getFilesFromSupabase = async () => {
 
-        const { data, error } = await supabase.storage
-            .from('files')
-            .list()
+        try {
 
-        if (!error) {
-            setFileListOFSupabase(data)
-        } else {
-            alert(error.message)
+            const { data, error } = await supabase.storage
+                .from('files')
+                .list()
+
+            if (!error) {
+                setFileListOFSupabase(data)
+            } else {
+                Report.failure(
+                    'Error',
+                    `${error?.message} <br/><br/>- ShareByAir`,
+                    'Okay',
+                );
+            }
+
+        } catch (error) {
+            Report.failure(
+                'Error',
+                `${error?.message || error} <br/><br/>- ShareByAir`,
+                'Okay',
+            );
         }
-        setFileFlag(!fileFlag)
 
     }
 
     const downloadFile = async (fileName) => {
 
-        const { error, data: Blob } = await supabase.storage
-            .from('files')
-            .download(fileName)
+        try {
 
-        if (error) {
+            const { error, data: Blob } = await supabase.storage
+                .from('files')
+                .download(fileName)
 
-            console.log(error.message);
+            if (error) {
 
-        } else {
+                Report.failure(
+                    'Error',
+                    `${error?.message} <br/><br/>- ShareByAir`,
+                    'Okay',
+                );
 
-            const url = window.URL.createObjectURL(Blob)
-            const a = document.createElement('a');
+            } else {
 
-            a.href = url;
-            a.setAttribute("download", fileName.split("_").slice(1).join("_"));
-            a.click();
-            a.remove();
+                const url = window.URL.createObjectURL(Blob)
+                const a = document.createElement('a');
 
-            setTimeout(() => {
-                URL.revokeObjectURL(url)
-            }, 2000)
+                a.href = url;
+                a.setAttribute("download", fileName.split("_").slice(1).join("_"));
+                a.click();
+                a.remove();
 
+                setTimeout(() => {
+                    URL.revokeObjectURL(url)
+                }, 2000)
+
+            }
+
+
+        } catch (error) {
+            Report.failure(
+                'Error',
+                `${error?.message || error} <br/><br/>- ShareByAir`,
+                'Okay',
+            );
         }
     }
 
     const allFilesDownload = async () => {
 
-        // is ko commit kerna ha
-        if (confirm(`Do You want to download all file?`)) {
 
-            const { error, data } = await supabase.storage
-                .from('files')
-                .list("")
+        try {
 
-            if (error) {
+            if (confirm(`Do You want to download all file?`)) {
 
-                console.log(error.message);
+                const { error, data } = await supabase.storage
+                    .from('files')
+                    .list("")
 
-            } else {
+                if (error) {
 
-                for (const file of data) {
+                    Report.failure(
+                        'Error',
+                        `${error?.message} <br/><br/>- ShareByAir`,
+                        'Okay',
+                    );
 
-                    const { error, data: Blob } = await supabase.storage
-                        .from('files')
-                        .download(file?.name)
+                } else {
 
-                    if (error) {
+                    for (const file of data) {
 
-                        console.log(error.message);
+                        const { error, data: Blob } = await supabase.storage
+                            .from('files')
+                            .download(file?.name)
 
-                    } else {
+                        if (error) {
 
-                        const url = window.URL.createObjectURL(Blob)
-                        const a = document.createElement('a');
+                            Report.failure(
+                                'Error',
+                                `${error?.message} <br/><br/>- ShareByAir`,
+                                'Okay',
+                            );
 
-                        a.href = url;
-                        a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
-                        a.click();
-                        a.remove();
 
-                        setTimeout(() => {
-                            URL.revokeObjectURL(url)
-                        }, 2000)
+                        } else {
 
+                            const url = window.URL.createObjectURL(Blob)
+                            const a = document.createElement('a');
+
+                            a.href = url;
+                            a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
+                            a.click();
+                            a.remove();
+
+                            setTimeout(() => {
+                                URL.revokeObjectURL(url)
+                            }, 2000)
+
+                        }
                     }
+
+
                 }
-
-
             }
+
+
+        } catch (error) {
+            Report.failure(
+                'Error',
+                `${error?.message || error} <br/><br/>- ShareByAir`,
+                'Okay',
+            );
         }
     }
 
     const deleteFile = async (fileName) => {
 
-        if (confirm(`Do you want to detele this file ${fileName.split("_").slice(1).join("_")}?`)) {
-            // jaha per click ho wahi per confim kholay ye baad me add kerna ha
-            const { error } = await supabase
-                .storage
-                .from('files')
-                .remove([`${fileName}`])
+        try {
 
-            if (error) {
+            if (confirm(`Do you want to detele this file ${fileName.split("_").slice(1).join("_")}?`)) {
+                // jaha per click ho wahi per confim kholay ye baad me add kerna ha
+                const { error } = await supabase
+                    .storage
+                    .from('files')
+                    .remove([`${fileName}`])
 
-                console.log(error.message);
+                if (error) {
 
-            } else {
-                setFileFlag(!fileFlag)
+                    Report.failure(
+                        'Error',
+                        `${error?.message} <br/><br/>- ShareByAir`,
+                        'Okay',
+                    );
 
+                } else {
+                    setFileFlag(!fileFlag)
+
+                }
             }
+        } catch (error) {
+            Report.failure(
+                'Error',
+                `${error?.message || error} <br/><br/>- ShareByAir`,
+                'Okay',
+            );
         }
     }
 
     const allfileDelete = async () => {
-        if (confirm(`Do you want to detele all file? `)) {
 
-            const { error, data } = await supabase.storage
-                .from('files')
-                .list("")
+        try {
 
-            if (error) {
+            if (confirm(`Do you want to detele all file? `)) {
 
-                console.log(error.message);
+                const { error, data } = await supabase.storage
+                    .from('files')
+                    .list("")
 
-            } else {
+                if (error) {
 
-                for (const file of data) {
+                    Report.failure(
+                        'Error',
+                        `${error?.message} <br/><br/>- ShareByAir`,
+                        'Okay',
+                    );
+                } else {
 
-                    const { error } = await supabase
-                        .storage
-                        .from('files')
-                        .remove([`${file?.name}`])
+                    for (const file of data) {
 
-                    if (error) {
+                        const { error } = await supabase
+                            .storage
+                            .from('files')
+                            .remove([`${file?.name}`])
 
-                        console.log(error.message);
+                        if (error) {
 
+                            Report.failure(
+                                'Error',
+                                `${error?.message} <br/><br/>- ShareByAir`,
+                                'Okay',
+                            );
+                        }
                     }
-                }
 
-                setFileFlag(!fileFlag)
+                    setFileFlag(!fileFlag)
+                }
             }
+        } catch (error) {
+            Report.failure(
+                'Error',
+                `${error?.message || error} <br/><br/>- ShareByAir`,
+                'Okay',
+            );
         }
     }
 
@@ -328,7 +420,7 @@ export default FileHome;
 
 
 
-// timer behine because app band ho jaye tu bhi chalay
+
 
 // all delete or download waghera ka "how it works" me batana ha
 

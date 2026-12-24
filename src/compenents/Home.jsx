@@ -266,5 +266,5 @@ export default Home;
 
 
 
-// page reroad per bhi text wahi rahe
+
 // abhi page kay reload per dobara wahi text aye is liye textId ko localstorage me sav kara raha hu baad me ye wifi se connect hoye ga (or shayad dosri chezon ki bhi need paray hata ker wifi se connect kernay ki)
