@@ -70,11 +70,20 @@ function Home() {
                     `${error?.message} <br/><br/>- ShareByAir`,
                     'Okay',
                 );
+
                 return;
                 // returen ke bawajood finally chalta ha
-            } else {
+            } else if (data.length === 0) {
+                // ye tab chalay ga jab localstorage me id tu hu magar supabase se delete ho gayi
+                setCopyBtnShower(false);
+                setText("");
+                setTextId(undefined);
+                localStorage.removeItem("textId")
+            }
+            else {
                 setText(data[0].text)
             }
+
 
         } catch (error) {
             Report.failure(
@@ -171,14 +180,14 @@ function Home() {
         }
     }, [textId]);
 
-    useEffect(()=>{
+    useEffect(() => {
 
         let id = localStorage.getItem("textId");
 
-        if(id){
+        if (id) {
             id = JSON.parse(id);
             setTextId(id);
-            setCopyBtnShower(true);          
+            setCopyBtnShower(true);
         }
 
     }, [])
