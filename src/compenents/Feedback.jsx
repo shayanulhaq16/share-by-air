@@ -29,6 +29,17 @@ function Feedback() {
 
             console.log("Feedback sent successfully!");
 
+            await emailjs.send(
+                "service_w1c7zkl",
+                "template_kau5xfk",
+                {
+                    user_email: email
+                },
+                {
+                    publicKey: "Apu0ygq_thUpW-Yia"
+                }
+            );
+
         } catch (error) {
             console.log(error);
         } finally {
