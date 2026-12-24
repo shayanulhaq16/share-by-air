@@ -115,7 +115,8 @@ function Home() {
             }
 
             setCopyBtnShower(false);
-
+            setText("");
+            setTextId(undefined);
 
         } catch (error) {
             Report.failure(
@@ -126,12 +127,41 @@ function Home() {
         }
     }
 
-    useEffect(() => {
-        if (!copyBtnShower) {
-            setText("");
-            setTextId(undefined);
+
+    const updateText = async () => {
+
+        if (!text) {
+            clearText()
+        } else {
+
+
+            try {
+
+                const { error } = await supabase
+                    .from('texts')
+                    .update({ text: text })
+                    .eq('id', textId)
+
+                if (error) {
+                    Report.failure(
+                        'Error',
+                        `${error?.message} <br/><br/>- ShareByAir`,
+                        'Okay',
+                    );
+                    return;
+                    // returen ke bawajood finally chalta ha
+                }
+                setCopyBtnShower(true);
+
+            } catch (error) {
+                Report.failure(
+                    'Error',
+                    `${error?.message || error} <br/><br/>- ShareByAir`,
+                    'Okay',
+                );
+            }
         }
-    }, [copyBtnShower])
+    }
 
     useEffect(() => {
         if (textId) {
@@ -159,10 +189,13 @@ function Home() {
                         className="text-area"
                         placeholder="Type something..."
                         value={text}
-                        onChange={(e) => setText(e.target.value)}
+                        onChange={(e) => {
+                            setText(e.target.value);
+                            setCopyBtnShower(false);
+                        }}
                     />
 
-                    {text
+                    {(text.trim() || textId)
                         &&
                         (<button
                             className="clear-button"
@@ -193,8 +226,15 @@ function Home() {
                         :
                         <button
                             className="save-button"
-                            onClick={() => insertText()}
-                            disabled={text.trim() === "" || saveBtnLoading}
+                            onClick={() => {
+                                if (!textId) {
+                                    insertText()
+                                } else {
+                                    updateText();
+                                }
+                            }}
+
+                            disabled={(text.trim() === "" && !textId) || saveBtnLoading}
                         >
                             {saveBtnLoading ? "Saving..." : "Save"}
                         </button>}
@@ -212,7 +252,5 @@ export default Home;
 
 
 
-// uptade ki function lagana ha
 // page reroad per bhi text wahi rahe
-// timer hatana ha jo app open per chal raha ha
 
