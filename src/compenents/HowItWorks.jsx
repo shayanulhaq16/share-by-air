@@ -11,7 +11,7 @@ function HowItWorks() {
                     <h2>How it works</h2>
 
                     <p>
-                        AirForShare (AFS) is easy solution to share files,
+                        ShareByAir (SBA) is easy solution to share files,
                         <br />
                         text and links within the same Wi-Fi Network.
                     </p>
@@ -54,9 +54,9 @@ function HowItWorks() {
                 </div>
 
                 <div className="how-note">
-                    * your content is automatically deleted
+                    * Your content is automatically deleted 
                     <br />
-                    after 1 hour since last access
+                    after 1 hour.
                 </div>
 
             </div>
