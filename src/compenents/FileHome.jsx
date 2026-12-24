@@ -136,8 +136,8 @@ function FileHome() {
 
     const deleteFile = async (fileObject) => {
 
-        if (confirm(`Do want to detele this file ${fileObject?.name.split("_").slice(1).join("_")}`)) {
-
+        if (confirm(`Do you want to detele this file ${fileObject?.name.split("_").slice(1).join("_")}?`)) {
+            // jaha per click ho wahi per confim kholay ye baad me add kerna ha
             const { error } = await supabase
                 .storage
                 .from('files')
@@ -150,6 +150,39 @@ function FileHome() {
             } else {
                 setFileFlag(!fileFlag)
 
+            }
+        }
+    }
+
+    const allfileDelete = async () => {
+        if (confirm(`Do you want to detele all file? `)) {
+            // jaha per click ho wahi per confim kholay ye baad me add kerna ha
+
+            const { error, data } = await supabase.storage
+                .from('files')
+                .list("")
+
+            if (error) {
+
+                console.log(error.message);
+
+            } else {
+
+                for (const file of data) {
+
+                    const { error } = await supabase
+                        .storage
+                        .from('files')
+                        .remove([`${file?.name}`])
+
+                    if (error) {
+
+                        console.log(error.message);
+
+                    }
+                }
+
+                setFileFlag(!fileFlag)
             }
         }
     }
@@ -179,7 +212,7 @@ function FileHome() {
                                     <FaDownload /> Download All
                                 </div>
 
-                                <div className="alldelete">
+                                <div onClick={allfileDelete} className="alldelete">
                                     <MdDelete /> Delete All
                                 </div>
                             </div>
