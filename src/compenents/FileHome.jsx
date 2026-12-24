@@ -12,7 +12,7 @@ function FileHome() {
 
     const [fileListOFSupabase, setFileListOFSupabase] = useState([]);
 
-    const [getFileFlag, setGetFileFlag] = useState(false);
+    const [fileFlag, setFileFlag] = useState(false);
 
     const addfile = (e) => {
 
@@ -60,7 +60,7 @@ function FileHome() {
         } else {
             alert(error.message)
         }
-        setGetFileFlag(!getFileFlag)
+        setFileFlag(!fileFlag)
 
     }
 
@@ -75,9 +75,6 @@ function FileHome() {
             console.log(error.message);
 
         } else {
-
-            console.log(Blob);
-
 
             const url = window.URL.createObjectURL(Blob)
             const a = document.createElement('a');
@@ -105,8 +102,6 @@ function FileHome() {
             console.log(error.message);
 
         } else {
-
-            console.log(data);
 
             for (const file of data) {
 
@@ -139,10 +134,30 @@ function FileHome() {
         }
     }
 
+    const deleteFile = async (fileObject) => {
+
+        if (confirm(`Do want to detele this file ${fileObject?.name.split("_").slice(1).join("_")}`)) {
+
+            const { error } = await supabase
+                .storage
+                .from('files')
+                .remove([`${fileObject?.name}`])
+
+            if (error) {
+
+                console.log(error.message);
+
+            } else {
+                setFileFlag(!fileFlag)
+
+            }
+        }
+    }
+
 
     useEffect(() => {
         getFilesFromSupabase();
-    }, [getFileFlag])
+    }, [fileFlag])
 
     return (
         <div className="app">
@@ -181,6 +196,10 @@ function FileHome() {
                                     className="file-box"
                                     onClick={() => {
                                         downloadFile(item)
+                                    }}
+                                    onContextMenu={(e) => {
+                                        e.preventDefault();
+                                        deleteFile(item)
                                     }}
                                 >
                                     <FaFile className="file-icon" />
