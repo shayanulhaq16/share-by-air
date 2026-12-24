@@ -71,10 +71,13 @@ function FileHome() {
             .download(file?.name)
 
         if (error) {
-            
+
             console.log(error.message);
-            
+
         } else {
+
+            console.log(Blob);
+
 
             const url = window.URL.createObjectURL(Blob)
             const a = document.createElement('a');
@@ -82,6 +85,49 @@ function FileHome() {
             a.href = url;
             a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
             a.click();
+
+        }
+    }
+
+    const allFilesDownload = async () => {
+
+        const { error, data } = await supabase.storage
+            .from('files')
+            .list("")
+
+        if (error) {
+
+            console.log(error.message);
+
+        } else {
+
+            console.log(data);
+
+            for (const file of data) {
+
+                const { error, data: Blob } = await supabase.storage
+                    .from('files')
+                    .download(file?.name)
+
+                if (error) {
+
+                    console.log(error.message);
+
+                } else {
+
+                    console.log(Blob);
+
+
+                    const url = window.URL.createObjectURL(Blob)
+                    const a = document.createElement('a');
+
+                    a.href = url;
+                    a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
+                    a.click();
+
+                }
+            }
+
 
         }
     }
@@ -107,7 +153,7 @@ function FileHome() {
 
                         {fileListOFSupabase.length !== 0 && (
                             <div>
-                                <div className="allDownload">
+                                <div onClick={allFilesDownload} className="allDownload">
                                     <FaDownload /> Download All
                                 </div>
 
