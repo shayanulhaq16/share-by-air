@@ -85,6 +85,11 @@ function FileHome() {
             a.href = url;
             a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
             a.click();
+            a.remove();
+
+            setTimeout(() => {
+                URL.revokeObjectURL(url)
+            }, 2000)
 
         }
     }
@@ -115,15 +120,17 @@ function FileHome() {
 
                 } else {
 
-                    console.log(Blob);
-
-
                     const url = window.URL.createObjectURL(Blob)
                     const a = document.createElement('a');
 
                     a.href = url;
                     a.setAttribute("download", file?.name?.split("_").slice(1).join("_"));
                     a.click();
+                    a.remove();
+
+                    setTimeout(() => {
+                        URL.revokeObjectURL(url)
+                    }, 2000)
 
                 }
             }
