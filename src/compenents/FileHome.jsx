@@ -3,7 +3,7 @@ import { Report } from 'notiflix/build/notiflix-report-aio';
 // HTML support enable
 Report.init({ plainText: false, });
 import Sidebar from "./Sidebar";
-import { FaFile, FaPlus, FaDownload } from "react-icons/fa";
+import { FaFile, FaPlus, FaDownload, FaTrash } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
 import "../styles/Home.css";
 import "../styles/FileHome.css";
@@ -322,22 +322,34 @@ function FileHome() {
                         <div className="files-grid">
 
                             {fileListOFSupabase.map((item, index) => (
-                                <div
-                                    key={index}
-                                    className="file-box"
-                                    onClick={() => {
-                                        downloadFile(item?.name)
-                                    }}
-                                    onContextMenu={(e) => {
-                                        e.preventDefault();
-                                        deleteFile(item?.name)
-                                    }}
-                                >
+                                <div key={index} className="file-box">
                                     <FaFile className="file-icon" />
+
                                     <p>{item?.name?.split("_").slice(1).join("_")}</p>
-                                    <span>
+
+                                    <span className="file-mb">
                                         {(item?.metadata?.size / (1024 * 1024)).toFixed(2)} MB
                                     </span>
+
+                                    <div className="file-actions">
+                                        <button
+                                            type="button"
+                                            className="file-btn file-btn-download"
+                                            onClick={() => downloadFile(item?.name)}
+                                            title="Download"
+                                        >
+                                            <FaDownload />
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="file-btn file-btn-delete"
+                                            onClick={() => deleteFile(item?.name)}
+                                            title="Delete"
+                                        >
+                                            <FaTrash />
+                                        </button>
+                                    </div>
                                 </div>
                             ))}
 

@@ -21,3 +21,33 @@ Learning:
 1)useRef()
 2)Drag-&-Drop file
 3)Cron Job In supabase 
+4)emailjs library
+5)react-icons
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ab tak ka sara kaam ho gaya, ab kuch na kuch backend sekhnay ke baad is per kaam karo ga
