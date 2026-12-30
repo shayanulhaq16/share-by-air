@@ -147,10 +147,11 @@ function Home() {
 
             try {
 
-                const { error } = await supabase
+                const { data, error } = await supabase
                     .from('texts')
                     .update({ text: text })
                     .eq('id', textId)
+                    .select();
 
                 if (error) {
                     Report.failure(
@@ -161,6 +162,15 @@ function Home() {
                     return;
                     // returen ke bawajood finally chalta ha
                 }
+                if (!data || data.length === 0) {
+                    Report.failure('Error', 'Text has been deleted and no permission to update', 'Okay');
+                    setCopyBtnShower(false);
+                    setText("");
+                    setTextId(undefined);
+                    localStorage.removeItem("textId")
+                    return;
+                }
+
                 setCopyBtnShower(true);
 
             } catch (error) {
